@@ -3,6 +3,7 @@ import unittest
 import sys
 import pandas as pd
 import os
+import math
 
 from report_handler.report_handler import ReportHandler
 
@@ -27,7 +28,7 @@ class TestReportHandler(unittest.TestCase):
         open("test_log.log", 'w')
         return super().setUp()
 
-    def run_test_cases(self, verbose: bool = False):
+    def run_test_cases(self, verbose: bool = False, check_null: bool = False):
         """
         This function runs the logging functions to test.
         """
@@ -48,6 +49,16 @@ class TestReportHandler(unittest.TestCase):
                 'data': {'query': "SELECT * FROM TABLE"}
             }
         })
+
+        if check_null:
+            logging.debug('Testing null values', extra={
+                'report_handler': {
+                    'data': {
+                        'uid': 123, 'rank': math.nan,
+                    },
+                    'sheet': "null_safety"
+                }
+            })
 
         # To check if entry not logged in sheet if "report_handler" signature not matched
         logging.info('{} - REJECT - some check.'.format(123), extra={})
@@ -105,6 +116,12 @@ class TestReportHandler(unittest.TestCase):
 
             # Removes files to avoid duplicate logging
             os.remove("test_logs/" + file)
+
+    def test_nan_inf_values(self):
+        try:
+            self.run_test_cases(check_null=True)
+        except Exception as e:
+            self.fail(f"test_nan_inf_values raised {e} unexpectedly!")
 
     def tearDown(self) -> None:
         os.remove("test_log.log")

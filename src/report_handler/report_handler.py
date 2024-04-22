@@ -2,6 +2,7 @@ import logging
 import xlsxwriter
 import os
 from datetime import datetime
+import math
 
 import report_handler.utils as utils
 
@@ -93,6 +94,13 @@ class ReportHandler(logging.Handler):
 
         workbook = xlsxwriter.Workbook(report)
 
+        def ignore_nan_inf(worksheet, row, col, number, format=None):
+            if math.isnan(number) or math.isinf(number):
+                return worksheet.write_blank(row, col, None, format)  # type: ignore
+            else:
+                # Return control to the calling write() method for any other number.
+                return None
+
         # Each log item is a new sheet
         for item in self.logs.items():
             headers = []
@@ -102,6 +110,7 @@ class ReportHandler(logging.Handler):
 
             # create a new worksheet
             worksheet = workbook.add_worksheet(name=sheet)
+            worksheet.add_write_handler(float, ignore_nan_inf)
 
             for i, row_data in enumerate(rows_data):
                 if contains_header:
