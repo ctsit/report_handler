@@ -4,6 +4,7 @@ import sys
 import pandas as pd
 import os
 import math
+import shutil
 
 from report_handler.report_handler import ReportHandler
 
@@ -120,6 +121,10 @@ class TestReportHandler(unittest.TestCase):
     def test_nan_inf_values(self):
         try:
             self.run_test_cases(check_null=True)
+
+            # Removes files to avoid duplicate logging
+            shutil.rmtree("test_logs/")
+
         except Exception as e:
             self.fail(f"test_nan_inf_values raised {e} unexpectedly!")
 
